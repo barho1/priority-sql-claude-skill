@@ -154,6 +154,26 @@ WHERE STACK4.KEY = SUBQ.KEY1
 ;
 ```
 
+The subquery can join several tables:
+```sql
+/* Only STACK2 rows with TYPE > 0 count toward the total */
+UPDATE STACK4 SET
+INTDATA3 = SUBQ.TOT
+FROM (
+SELECT STACK22.KEY1,
+SUM(STACK22.INT1 * STACK2.TYPE) AS 'TOT'
+FROM STACK22, STACK2
+WHERE STACK22.KEY1 <> 0
+AND STACK2.ELEMENT = STACK22.KEY1
+AND STACK2.ELEMENT <> 0
+AND STACK2.TYPE > 0
+GROUP BY STACK22.KEY1
+) AS SUBQ
+WHERE STACK4.KEY = SUBQ.KEY1
+;
+```
+STACK4 rows with no matching subquery row keep their values.
+
 Ref: [SDK Additions to Standard SQL Commands — UPDATE with a Subquery](https://prioritysoftware.github.io/sdk/Additions-to-SQL-Commands)
 
 ---
