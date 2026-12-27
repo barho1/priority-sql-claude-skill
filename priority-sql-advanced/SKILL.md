@@ -104,6 +104,12 @@ AND   LP.ELEMENT = PA.SON;
 UNLINK AND REMOVE STACK LEAFPARTS;
 ```
 
+From **26.1**, when a Step B cursor only does a `SELECT INTO` and an
+`UPDATE` per row of a pre-computed table, and the lookup can be written
+as one `SELECT`, a single `UPDATE … FROM ( SELECT … )` on that table
+replaces the cursor — see the `priority-sql` skill. Before 26.1, keep
+the cursor.
+
 ## 3. Abstract SUB pattern — deferred calculation via `#INCLUDE`
 
 Requires familiarity with `#INCLUDE` and buffers — see the `priority-sql-forms` skill.

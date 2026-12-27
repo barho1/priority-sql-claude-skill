@@ -13,6 +13,8 @@ description: >
 
 Use when you need to iterate over a result set and perform per-row logic (e.g. UPDATE with a computed value per row).
 
+From **26.1**, an UPDATE whose per-row values can be written as one `SELECT` (sums, counts or lookups from other tables) needs no cursor: use `UPDATE … FROM ( SELECT … )` instead — see the `priority-sql` skill. Before 26.1, or when each row needs logic beyond what one `SELECT` can express, use the cursor loop below.
+
 ## Canonical template
 
 ```sql
