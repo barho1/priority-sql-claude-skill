@@ -94,9 +94,9 @@ Step 30 parameters:
   OUT   FILE   STACK4   (consumed by report)
 ```
 
-For a parameter of type `FILE`, `LINE` or `NFILE`, the system assigns the
-temp file name. Do not run `SELECT SQL.TMPFILE INTO` for it. The SQLI
-step still has to link the table to that file:
+For a parameter of type `FILE`, `LINE` or `NFILE`, the system assigns
+the temp file name. Do not run `SELECT SQL.TMPFILE INTO` for it. The
+SQLI step still has to link the table to that file:
 
 ```sql
 /* :$.OUT is already assigned - no SQL.TMPFILE needed */
@@ -107,17 +107,15 @@ SELECT ... ;
 UNLINK STACK4;
 ```
 
-The report step needs no `LINK`: it reads the file through the
-parameter of the same name.
+The report step needs no `LINK`: it reads the file through the parameter
+of the same name. Position is not required for report-step parameters.
 
 Without the `LINK` in the SQLI step, the `INSERT` writes to the real
 `STACK4` table. Use plain `UNLINK`, not `UNLINK AND REMOVE`, because
 `REMOVE` deletes the file before the report step reads it.
 
-`SELECT SQL.TMPFILE INTO :VAR` is needed only for a local variable
-that is not a procedure parameter.
-
-Position is not required for report-step parameters.
+`SELECT SQL.TMPFILE INTO :VAR` is needed only for a local variable that
+is not a procedure parameter.
 
 ### Dynamic report filtering (REPCONDITION)
 
