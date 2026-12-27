@@ -84,10 +84,7 @@ options, standard report viewer).
 ### Passing a linked table between SQLI and report steps
 
 Declare a `FILE` parameter (e.g. `OUT`, table = `STACK4`) on **both**
-the SQLI step and the report step, using the same parameter name. The
-system links the table to a temp file before the SQLI step runs; the
-SQLI step writes into it directly; the report step reads from the same
-linked file automatically.
+the SQLI step and the report step, using the same parameter name.
 
 ```
 Step 20 parameters:
@@ -97,9 +94,30 @@ Step 30 parameters:
   OUT   FILE   STACK4   (consumed by report)
 ```
 
-No `LINK`/`UNLINK` is needed in the SQLI code — the system manages the
-link lifecycle across steps. Position is not required for report-step
-parameters.
+For a parameter of type `FILE`, `LINE` or `NFILE`, the system assigns the
+temp file name. Do not run `SELECT SQL.TMPFILE INTO` for it. The SQLI
+step still has to link the table to that file:
+
+```sql
+/* :$.OUT is already assigned - no SQL.TMPFILE needed */
+LINK STACK4 TO :$.OUT;
+GENMSG 1 WHERE :RETVAL <= 0;
+INSERT INTO STACK4 (KEY, INTDATA)
+SELECT ... ;
+UNLINK STACK4;
+```
+
+The report step needs no `LINK`: it reads the file through the
+parameter of the same name.
+
+Without the `LINK` in the SQLI step, the `INSERT` writes to the real
+`STACK4` table. Use plain `UNLINK`, not `UNLINK AND REMOVE`, because
+`REMOVE` deletes the file before the report step reads it.
+
+`SELECT SQL.TMPFILE INTO :VAR` is needed only for a local variable
+that is not a procedure parameter.
+
+Position is not required for report-step parameters.
 
 ### Dynamic report filtering (REPCONDITION)
 
