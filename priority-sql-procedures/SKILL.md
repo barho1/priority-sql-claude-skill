@@ -107,8 +107,10 @@ SELECT ... ;
 UNLINK STACK4;
 ```
 
-The report step needs no `LINK`: it reads the file through the parameter
-of the same name. Position is not required for report-step parameters.
+The report step handles the link itself, through the parameter of the
+same name: it links the table to the file before the report runs and
+unlinks it afterwards, so you write no `LINK` or `UNLINK` for it.
+Position is not required for report-step parameters.
 
 Without the `LINK` in the SQLI step, the `INSERT` writes to the real
 `STACK4` table. Use plain `UNLINK`, not `UNLINK AND REMOVE`, because
