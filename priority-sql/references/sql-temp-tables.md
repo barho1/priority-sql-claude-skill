@@ -25,17 +25,24 @@ plain `LINK` so only the records actually needed get copied.
 
 ### Linking with an alias
 
-`LINK <table> <alias>` links the table under a different name:
+`LINK <table> <alias>` links a copy of the table under an alias (the SDK
+calls it a table ID). Use one when the same table must be linked more
+than once:
 
 ```sql
 LINK STACK LEAFPARTS TO :TMP;
-INSERT INTO LEAFPARTS (ELEMENT) VALUES (:PART);
+INSERT INTO STACK LEAFPARTS (ELEMENT) VALUES (:PART);
+SELECT LEAFPARTS.ELEMENT FROM STACK LEAFPARTS FORMAT;
+UNLINK AND REMOVE STACK LEAFPARTS;
 ```
 
-**Once you link under an alias you must address the linked copy by that
-alias.** A bare `INSERT INTO STACK` in the same code writes to the *real*
-`STACK` table, not to your temp copy — silently, with no error. This is the
-main reason to use an alias deliberately or not at all.
+**The alias always follows the table name; it never replaces it.** Write
+`STACK LEAFPARTS` in `INSERT INTO`, `FROM` and `UNLINK`. The alias stands
+alone only as a column qualifier (`LEAFPARTS.ELEMENT`).
+
+**Do not drop the alias either.** If only the alias was linked, a bare
+`INSERT INTO STACK` writes to the *real* `STACK` table, not to your temp
+copy — silently, with no error.
 
 Ref: [Link/Unlink](https://prioritysoftware.github.io/sdk/Link-Unlink)
 
