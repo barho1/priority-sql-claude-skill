@@ -116,5 +116,45 @@ OR EPARTDES LIKE '%')
 
 Ref: [SDK Additions to Standard SQL Commands](https://prioritysoftware.github.io/sdk/Additions-to-SQL-Commands)
 
+### `UPDATE … FROM ( SELECT … )` — update from a subquery (26.1+)
+
+From **26.1** an `UPDATE` can take its new values from a subquery (a
+derived table) in its `FROM` clause. Before 26.1 there is no
+`UPDATE … FROM` at all — pre-compute into a variable, or use a cursor
+loop for per-row values.
+```sql
+UPDATE table SET column = expression [, column = expression …]
+FROM ( SELECT query ) [ AS alias ]
+WHERE condition;
+```
+- The `WHERE` links the rows being updated to the subquery's rows.
+  Rows with no matching subquery row are left unchanged.
+- The alias is optional; without one, refer to the subquery's columns
+  directly by name.
+- The subquery has the same restrictions as the `SELECT` of an
+  `INSERT … SELECT` — e.g. no `ORDER BY`.
+- The subquery can join several tables with the standard Priority join
+  syntax.
+- Only the subquery form is documented. A plain table list after
+  `FROM` (T-SQL style `UPDATE T1 … FROM T1, T2`) is still unsupported.
+
+```sql
+/* Sum and count of the related STACK22 rows, per STACK4 row */
+UPDATE STACK4 SET
+INTDATA = SUBQ.VAL1,
+INTDATA2 = SUBQ.VAL2
+FROM (
+SELECT STACK22.KEY1,
+SUM(STACK22.KEY2) AS 'VAL1',
+COUNT(*) AS 'VAL2'
+FROM STACK22
+GROUP BY KEY1
+) AS SUBQ
+WHERE STACK4.KEY = SUBQ.KEY1
+;
+```
+
+Ref: [SDK Additions to Standard SQL Commands — UPDATE with a Subquery](https://prioritysoftware.github.io/sdk/Additions-to-SQL-Commands)
+
 ---
 
