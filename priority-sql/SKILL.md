@@ -2,8 +2,8 @@
 name: priority-sql
 description: >
   Write, review, and debug Priority ERP procedural SQL — unsupported syntax
-  (ISNULL, ||, subquery in SET, UPDATE...FROM), cursor loops, temp tables
-  (STACK/STACK4/GENERALLOAD), EXECUTE INTERFACE, control flow
+  (ISNULL, ||, subquery in SET, UPDATE...FROM before 26.1), cursor loops,
+  temp tables (STACK/STACK4/GENERALLOAD), EXECUTE INTERFACE, control flow
   (GOTO/GOSUB/LABEL/LOOP), message commands (ERRMSG/WRNMSG/GENMSG),
   return values (:RETVAL), variable scoping (:$., :$$., :$1., :GLOBAL.),
   and code style. Use when writing or fixing Priority SQL trigger or
@@ -22,8 +22,8 @@ silently fail or produce wrong results if standard SQL assumptions carry over.
 
 **The grain of the language: pre-compute, then act. Flow via labels, not
 nesting. Defer form-specific logic to the caller.** Missing features (no
-COALESCE, no subquery in SET, no `UPDATE...FROM`) are compensated by
-pre-computing into a variable, then acting on it. Every non-trivial expression
+COALESCE, no subquery in SET, no `UPDATE...FROM` before 26.1) are
+compensated by pre-computing into a variable, then acting on it. Every non-trivial expression
 resolves to a `SELECT ... FROM DUMMY` assignment; every per-row operation
 becomes a cursor loop; every shared logic becomes a buffer with `#INCLUDE`.
 Fighting that grain usually produces code that fails silently or is hard to
@@ -42,7 +42,7 @@ wait to load a reference file to check.
 | `ISNULL` / `COALESCE` | Initialize the variable to its default *before* the SELECT; a no-row `SELECT INTO` leaves it unchanged |
 | `\|\|` for concatenation | `STRCAT(a, b, c, …)` |
 | Subquery inside `UPDATE … SET` | `SELECT … INTO :var` first, then `UPDATE … SET COL = :var` |
-| `UPDATE … FROM` (multi-table) | Not supported at all — pre-compute a scalar, or use a cursor loop for per-row values |
+| `UPDATE … FROM` (multi-table) | Before 26.1, not supported at all — pre-compute a scalar, or use a cursor loop for per-row values. From 26.1, only the subquery form `UPDATE T SET … FROM ( SELECT … ) [AS A] WHERE …` works (no `ORDER BY` in the subquery); a plain table list after `FROM` is still unsupported |
 | Correlated subquery in the SELECT list of `INSERT … SELECT` | Cursor loop with a separate `SELECT INTO` per row |
 | Inline conditional assignment (`:v = X WHERE …`) | Set the default unconditionally, then `SELECT X INTO :v FROM DUMMY WHERE <cond>` |
 | Blank lines between statements | Priority rejects them on save — never insert them |
@@ -78,7 +78,7 @@ the content itself, never by citing a reference file's path or name.
 
 | File | Load when the request involves… |
 |------|----------------------------------|
-| `references/sql-syntax.md` | Ternary expressions, `SELECT … FROM DUMMY`, `LIKE` patterns, joins, supported operators, date handling |
+| `references/sql-syntax.md` | Ternary expressions, `SELECT … FROM DUMMY`, `LIKE` patterns, `UPDATE … FROM ( SELECT … )` (26.1+), joins, supported operators, date handling |
 | `references/sql-scoping.md` | `:$.`, `:$$.`, `:$1.`, `:GLOBAL.`, form-field variables, which scope a trigger sees |
 | `references/sql-control-flow.md` | `GOTO`, `GOSUB`, `LABEL`, `LOOP`, `ERRMSG`, `WRNMSG`, `GENMSG`, `:RETVAL`, statement failure |
 | `references/sql-temp-tables.md` | `STACK`, `STACK4`, `GENERALLOAD`, `LINK`/`UNLINK`, `SQL.TMPFILE`, `EXECUTE INTERFACE`, finding which interface to use |
