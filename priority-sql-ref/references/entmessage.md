@@ -22,8 +22,14 @@ ENTMESSAGE(entity_name, entity_type, message_number)
 | `message_number`| Integer matching the number in the entity's   |
 |                 | *Error & Warning Messages* sub-form           |
 
-Must be run against `DUMMY`. If needed inside a query on a real table,
-assign to a variable first.
+Must be run against `DUMMY`, in a simple statement of its own:
+```sql
+SELECT ENTMESSAGE('<entity>', '<type>', <num>) INTO :VAR FROM DUMMY;
+```
+A simple `WHERE` is fine. Never combine `ENTMESSAGE` into a query with
+complex conditions, or with other assignments in the same `SELECT`.
+If the text is needed inside a larger query, fetch it into a variable
+first, then use the variable.
 
 ### Parameter expansion
 
@@ -48,7 +54,7 @@ Non-CHAR values must be converted before assignment:
 /* Message 50: "Part <P1> is not sold by vendor <P2>" */
 :PAR1 = :$.PARTNAME;
 :PAR2 = :$.SUPNAME;
-:MSG  = ENTMESSAGE('PORDERITEMS', 'F', 50);
+SELECT ENTMESSAGE('PORDERITEMS', 'F', 50) INTO :MSG FROM DUMMY;
 /* :MSG → "Part BOLT-M6 is not sold by vendor ACME" */
 ```
 
@@ -61,24 +67,24 @@ Build the tail of the message into `:PAR3` first, then fetch the head:
 /* MSG 61: "balance <P1> exceeds the approved limit <P2>" */
 :PAR1 = ITOA(:$.BALANCE, 0);
 :PAR2 = ITOA(:$.LIMIT, 0);
-:PAR3 = ENTMESSAGE('ORDERS', 'F', 61);  /* tail → :PAR3 */
+SELECT ENTMESSAGE('ORDERS', 'F', 61) INTO :PAR3 FROM DUMMY;  /* tail → :PAR3 */
 :PAR1 = :$.ORDNAME;
 :PAR2 = DTOA(:$.CURDATE, 'DD/MM/YY');
-:MSG  = ENTMESSAGE('ORDERS', 'F', 60);  /* head + tail  */
+SELECT ENTMESSAGE('ORDERS', 'F', 60) INTO :MSG FROM DUMMY;  /* head + tail  */
 ```
 
 ### Common patterns
 
 ```sql
 /* Procedure — '$' alias */
-:HEADER = ENTMESSAGE('$', 'P', 10);
+SELECT ENTMESSAGE('$', 'P', 10) INTO :HEADER FROM DUMMY;
 /* Form trigger — full name required */
-:LABEL = ENTMESSAGE('LOGPART', 'F', 5);
+SELECT ENTMESSAGE('LOGPART', 'F', 5) INTO :LABEL FROM DUMMY;
 /* Parameterised */
 :PAR1 = :$.PARTNAME;
-:MSG  = ENTMESSAGE('ORDERS', 'F', 140);
+SELECT ENTMESSAGE('ORDERS', 'F', 140) INTO :MSG FROM DUMMY;
 /* As a STRCAT argument — fetch first */
-:PREFIX = ENTMESSAGE('$', 'P', 30);
+SELECT ENTMESSAGE('$', 'P', 30) INTO :PREFIX FROM DUMMY;
 :TXT = STRCAT(:PREFIX, ': ', :SOMEVALUE);
 ```
 

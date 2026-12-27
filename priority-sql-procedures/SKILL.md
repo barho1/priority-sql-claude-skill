@@ -52,7 +52,7 @@ procedure runs as a form Action; the F variant fires in both contexts.
 | `CHAR`, `INT`, `REAL`, `DATE` | Scalar value passed between steps |
 | `ASCII` | Text file (e.g. error message file for `PRINTERR`) |
 | `FILE` | Linked table of records — bidirectional between steps |
-| `LINE` | Single record from the database |
+| `LINE` | Single record from the database — holds **one record only**. To pass several records, use `FILE` |
 | `NFILE` | Like FILE, but link table stays empty if user enters `*` or leaves the field empty |
 
 **Parameter name limit:** 3 characters maximum (e.g. `PRF`, `OUT`).

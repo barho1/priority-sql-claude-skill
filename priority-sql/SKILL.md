@@ -45,6 +45,8 @@ wait to load a reference file to check.
 | `UPDATE … FROM` (multi-table) | Before 26.1, not supported at all — pre-compute a scalar, or use a cursor loop for per-row values. From 26.1, only the subquery form `UPDATE T SET … FROM ( SELECT … ) [AS A] WHERE …` works (no `ORDER BY` in the subquery); a plain table list after `FROM` is still unsupported |
 | Correlated subquery in the SELECT list of `INSERT … SELECT` | Cursor loop with a separate `SELECT INTO` per row |
 | Inline conditional assignment (`:v = X WHERE …`) | Set the default unconditionally, then `SELECT X INTO :v FROM DUMMY WHERE <cond>` |
+| `ENTMESSAGE` inside a query with complex conditions, or with other assignments in the same `SELECT` | Fetch it alone: `SELECT ENTMESSAGE('<entity>', '<type>', <num>) INTO :VAR FROM DUMMY;` — at most a simple `WHERE`. Then use `:VAR` in the larger statement |
+| Resetting a single-character variable with `''` | `'\0'` (e.g. `:FLAG = '\0';`). `''` is the empty value for strings only |
 | Blank lines between statements | Priority rejects them on save — never insert them |
 
 **There is no NULL in Priority.** Every column holds a value; "empty" is a
