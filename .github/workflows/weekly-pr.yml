@@ -6,8 +6,8 @@ name: Weekly PR
 # does the same at any time.
 on:
   schedule:
-    # UTC: 15:03 in Israel in winter, 16:03 in summer.
-    - cron: "3 13 * * 4"
+    - cron: "0 15 * * 4"
+      timezone: "Asia/Jerusalem"
   workflow_dispatch:
 
 permissions:
