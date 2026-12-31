@@ -7,7 +7,7 @@ description: >
 
 # Priority binary breakdown
 
-A Priority binary attached with no instructions means: produce both deliverables below, without asking first. Anything the user does write (a focus, a language, a narrower scope) overrides these defaults.
+A Priority binary attached with no instructions means: produce both deliverables below, without asking first, apart from the one-time language question. Anything the user does write (a focus, a language, a narrower scope) overrides these defaults.
 
 ## Check it is a Priority binary
 
@@ -17,9 +17,17 @@ Before any other analysis, look for signs that the file comes from Priority:
 
 If neither is there, stop. Tell the user the file does not look like a Priority binary and say what was checked. Produce no deliverables unless they confirm they want it analysed anyway.
 
+## Breakdown language
+
+The breakdown comes out in English, Hebrew or both. Each language is its own document, and identifiers stay in English.
+- If the user's message names a language, use it for this run.
+- Otherwise use the default saved in the user's memory as "Priority binary breakdown language".
+- If none is saved, ask once: English, Hebrew or both. Save the answer as that default, so later runs don't ask.
+- If memory isn't available, match the language of the user's message: a Hebrew message gets a Hebrew breakdown, and a file sent with no message gets English.
+
 ## Deliverables
 
-1. **Breakdown document** titled `<file name> breakdown`. Create it as its own document, not only as chat text. English unless asked otherwise; a Hebrew version is a separate document, keeping identifiers in English. Sections:
+1. **Breakdown document** titled `<file name> breakdown`. Create it as its own document, not only as chat text. In the language set under Breakdown language. Sections:
    - What it is: product, version, architecture, SHA-256, source modules, exports, dependencies
    - How it is called: parameters and run modes
    - What a run does
