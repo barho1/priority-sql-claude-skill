@@ -1,0 +1,33 @@
+name: Weekly PR
+
+# Every Thursday, opens a PR from the newest claude/weekly-* branch with a
+# suggested version in its title. Merging that PR is the approval: it makes
+# weekly-release.yml publish the release. "Run workflow" on the Actions tab
+# does the same at any time.
+on:
+  schedule:
+    # UTC: 15:03 in Israel in winter, 16:03 in summer.
+    - cron: "3 13 * * 4"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: weekly-pr
+  cancel-in-progress: false
+
+jobs:
+  open-pr:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: master
+          fetch-depth: 0
+
+      - name: Open the weekly PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/scripts/weekly-pr.sh
