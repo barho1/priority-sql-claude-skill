@@ -1,5 +1,5 @@
 ---
-name: priority-dll-breakdown
+name: priority-binary-breakdown
 description: >
   Use when a Priority ERP binary (.dll or .exe) is attached, with or
   without a message, to produce a breakdown document and reverse-engineered source code.
