@@ -50,6 +50,8 @@ The chat reply is short: what the binary is, the most important findings, and th
 - Claim that it compiles or matches the binary only if that was actually run.
 - Note that table meanings taken from general Priority knowledge are not from the binary.
 
-## Only when asked: verification
+## Verification (every run)
+
+Verify the reconstruction before delivering it. Report the scenarios run, any mismatches and the coverage under Confidence and limits. Code reconstructed as SQL only is not compared. If the testing can't run, deliver anyway and say what wasn't verified.
 
 Compile with `ziglang cc`, building import libraries from the PE import table with `ziglang dlltool`. Run the original machine code and the reconstruction side by side in Unicorn with mocked imports over many random scenarios, then use mutation tests to show the comparison catches errors. If Unicorn faults in `__chkstk`, map a minimal thread block and set the GS base to it.
