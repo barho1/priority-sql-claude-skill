@@ -27,7 +27,7 @@ If neither is there, stop. Tell the user the file does not look like a Priority 
    - Behaviour to watch: likely bugs and support traps, worded as things to test
    - Messages
    - Confidence and limits
-2. **Source file** `<name>_reconstructed.c`, sent as a file. Main program rebuilt as C with embedded SQL. Shared linked modules as SQL only; offer to reconstruct their control flow. The header states what is verbatim (SQL text), what is rebuilt (control flow) and what is invented (names, comments).
+2. **Source file** `<name>_reconstructed.c`, sent as a file. Main program rebuilt as C with embedded SQL. Shared linked modules as SQL only; offer to reconstruct their control flow. The header states the binary's version, and what is verbatim (SQL text), what is rebuilt (control flow) and what is invented (names, comments).
 
 The chat reply is short: what the binary is, the most important findings, and the two deliverables.
 
