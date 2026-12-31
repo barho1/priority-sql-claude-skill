@@ -1,0 +1,69 @@
+name: Weekly release
+
+# Publishes a release when a pull request is merged into master and its title
+# names the version, for example "Weekly fixes v2.4.0". A merged PR without a
+# version in its title publishes nothing. "Run workflow" on the Actions tab
+# does the same by hand.
+on:
+  pull_request:
+    types: [closed]
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to publish, like v2.4.0"
+        required: true
+
+permissions:
+  contents: write
+
+concurrency:
+  group: weekly-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    steps:
+      - name: Work out the version
+        id: ver
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then v="$INPUT_VERSION"
+          else v="$(printf '%s' "$PR_TITLE" | grep -oE 'v[0-9]+\.[0-9]+\.[0-9]+' | head -n1 || true)"; fi
+          if [ -z "$v" ]; then
+            echo "No version in the PR title, so nothing is published."
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.ver.outputs.version != ''
+        with:
+          ref: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Build packages and notes
+        if: steps.ver.outputs.version != ''
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          printf '%s\n' "$PR_BODY" > /tmp/pr-body.md
+          bash .github/scripts/build-release.sh "${{ steps.ver.outputs.version }}" /tmp/pr-body.md dist
+          ls -l dist
+
+      - name: Publish the release
+        if: steps.ver.outputs.version != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          TARGET: ${{ github.event.pull_request.merge_commit_sha || github.sha }}
+        run: |
+          gh release create "$VERSION" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$TARGET" \
+            --title "priority-sql skills $VERSION" \
+            --notes-file dist/release-notes.md \
+            dist/*.skill "dist/priority-sql-skills-$VERSION-packages.zip"
