@@ -76,6 +76,13 @@ NONUNIQUE (INTDATA,CHARDATA)
 | `3` | Sort / display-order fields |
 | `17` | Numeric data — prices, quantities, amounts |
 
+**Quantity columns are shifted integers: `(INT,17,3,'Title')`.** Declare
+them with decimals equal to the `DECIMAL` system constant (3 by default),
+like the standard quantity columns (`TQUANT`, `QUANT`). A plain
+`(INT,17,'Title')` holds whole numbers only, so a quantity of 2.5 can't be
+stored. Use `REALQUANT`/`INTQUANT` to convert between the shifted value
+and a REAL.
+
 Width for `REAL` columns follows the destination table's precision requirements. The stored value will be truncated to whatever precision the destination column uses on INSERT.
 
 `CHAR(1)` is commonly used as a boolean flag — `'Y'` for true, `'N'` or `'\0'` for false. Initialize with `'\0'` (not `''`).

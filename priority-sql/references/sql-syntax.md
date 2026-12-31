@@ -27,7 +27,7 @@ Required when storing an integer value into a string column (e.g. KEY1/KEY2 in G
 :YEAR = DTOA(0 + :DATE, 'YY');
 ```
 
-### `STRLEN(str)`, `SUBSTR(str, start, len)`, `STRIND(str, sub, start)`
+### `STRLEN(str)`, `SUBSTR(str, start, len)`, `STRINDEX(full, search, index)`
 Standard string functions available in Priority.
 
 ### The `DUMMY` table
@@ -71,11 +71,11 @@ suppress variable expansion — so this either fails outright or silently
 matches the literal text `:varname` instead of the variable's value.
 There is no way to parameterize a `LIKE` pattern with a runtime value.
 **Pattern to replace it:** for a "contains" check against a runtime
-value, use `STRIND(:FIELD, :SUBSTR, 1) > 0` (or `SUBSTR`/`STRLEN`
+value, use `STRINDEX(:FIELD, :SUBSTR, 1) > 0` (or `SUBSTR`/`STRLEN`
 comparisons for prefix/suffix checks) instead of `LIKE`.
 ```sql
 /* CORRECT — runtime substring check without LIKE */
-SELECT FLD_A FROM TBL WHERE STRIND(FLD_B, :SUBSTR, 1) > 0;
+SELECT FLD_A FROM TBL WHERE STRINDEX(FLD_B, :SUBSTR, 1) > 0;
 ```
 
 **Wildcards:**
