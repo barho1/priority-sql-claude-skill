@@ -9,6 +9,14 @@ description: >
 
 A Priority binary attached with no instructions means: produce both deliverables below, without asking first. Anything the user does write (a focus, a language, a narrower scope) overrides these defaults.
 
+## Check it is a Priority binary
+
+Before any other analysis, look for signs that the file comes from Priority:
+- the version resource names Priority Software as company or product
+- the embedded SQL carries `#line N module.q` markers
+
+If neither is there, stop. Tell the user the file does not look like a Priority binary and say what was checked. Produce no deliverables unless they confirm they want it analysed anyway.
+
 ## Deliverables
 
 1. **Breakdown document** titled `<file name> breakdown`. Create it as its own document, not only as chat text. English unless asked otherwise; a Hebrew version is a separate document, keeping identifiers in English. Sections:
